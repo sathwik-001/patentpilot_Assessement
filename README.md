@@ -50,11 +50,11 @@ patentpilot/
 graph TD
     Researcher([Researcher]) -->|SMILES + Target + Indication| Dashboard
 
-    subgraph Frontend ["Frontend — React Workspace (workspace/page.tsx)"]
-        Dashboard[Search Panel]
-        PatentGrid[Patent Review Grid\nAll / Flagged / Excluded tabs]
-        ReportPanel[FTO Report Panel\nAuto-scrolls on generation]
-        Sidebar[Sidebar: History + LLM Config]
+    subgraph Frontend ["Frontend — React Workspace"]
+        Dashboard["Search Panel"]
+        PatentGrid["Patent Review Grid - All / Flagged / Excluded"]
+        ReportPanel["FTO Report Panel - Auto-scrolls on generation"]
+        Sidebar["Sidebar: History + LLM Config"]
     end
 
     Dashboard -->|POST /api/search| SearchAPI
@@ -62,18 +62,18 @@ graph TD
     ReportPanel -->|POST /api/generate-report| ReportAPI
 
     subgraph Backend ["Backend — Next.js Serverless API Routes"]
-        SearchAPI[/api/search\nOrchestrates all data fetching]
-        ReportAPI[/api/generate-report\nCompiles FTO legal assessment]
-        HistoryAPI[/api/history\nRead/Write session state]
-        AnalyzeAPI[/api/analyze-patent\nSingle-patent deep dive]
+        SearchAPI["Search API - Orchestrates all data fetching"]
+        ReportAPI["Report API - Compiles FTO legal assessment"]
+        HistoryAPI["History API - Read/Write session state"]
+        AnalyzeAPI["Analyze API - Single-patent deep dive"]
     end
 
-    SearchAPI -->|GET compound properties + CID| PubChemProps[PubChem PUG REST\n/compound/smiles/{smiles}/JSON]
-    SearchAPI -->|GET registered patent IDs| PubChemXref[PubChem PUG REST\n/compound/cid/{CID}/xrefs/PatentID/JSON]
-    SearchAPI -->|Patent retrieval prompt| Gemini[Google Gemini 1.5 Flash]
+    SearchAPI -->|GET compound properties + CID| PubChemProps["PubChem PUG REST - Compound Properties"]
+    SearchAPI -->|GET registered patent IDs| PubChemXref["PubChem PUG REST - Patent ID Cross-Refs"]
+    SearchAPI -->|Patent retrieval prompt| Gemini["Google Gemini 1.5 Flash"]
     ReportAPI -->|FTO report generation prompt| Gemini
 
-    HistoryAPI -->|Read / Write| DB[(data/history.json\nLocal JSON store)]
+    HistoryAPI -->|Read / Write| DB[("Local JSON Store - data/history.json")]
 
     Gemini -->|12 high-fidelity patent objects| SearchAPI
     PubChemXref -->|All registered patent IDs| SearchAPI
@@ -145,44 +145,44 @@ sequenceDiagram
     autonumber
     actor Researcher
     participant Dashboard as React Dashboard
-    participant SearchAPI as /api/search
+    participant SearchAPI as Search API
     participant PubChem as PubChem REST API
     participant Gemini as Google Gemini 1.5 Flash
-    participant ReportAPI as /api/generate-report
-    participant DB as data/history.json
+    participant ReportAPI as Report API
+    participant DB as Session Store
 
     Researcher->>Dashboard: Enter SMILES + Target + Indication, click Search
-    Dashboard->>SearchAPI: POST { smiles, target, indication }
+    Dashboard->>SearchAPI: POST smiles, target, indication
 
     SearchAPI->>PubChem: GET compound properties by SMILES
     PubChem-->>SearchAPI: MW, Formula, IUPAC, Synonyms, CID
 
-    SearchAPI->>PubChem: GET /cid/{CID}/xrefs/PatentID/JSON
-    PubChem-->>SearchAPI: Real-world patent ID list (US/WO/EP)
+    SearchAPI->>PubChem: GET patent cross-references by CID
+    PubChem-->>SearchAPI: Real-world patent ID list
 
     alt Gemini API Key Configured
-        SearchAPI->>Gemini: "You are a patent attorney. Retrieve 12 FTO patents for {compound}..."
+        SearchAPI->>Gemini: Retrieve 12 FTO patents for compound
         Gemini-->>SearchAPI: JSON array of 12 patent objects
         SearchAPI->>SearchAPI: Compile remaining real IDs via template compiler
     else Sandbox Mode
         SearchAPI->>SearchAPI: Compile all real IDs via template compiler
     end
 
-    SearchAPI-->>Dashboard: { chemData, patents[] }
-    Dashboard->>Researcher: Patent grid rendered (unbounded list)
+    SearchAPI-->>Dashboard: chemData + patents array
+    Dashboard->>Researcher: Patent grid rendered, unbounded list
 
-    Researcher->>Dashboard: Review patents — Flag / Exclude / Approve
-    Dashboard->>DB: Persist session state via /api/history
+    Researcher->>Dashboard: Review patents - Flag / Exclude / Approve
+    Dashboard->>DB: Persist session state
 
-    Researcher->>Dashboard: Click "Generate FTO Report"
-    Dashboard->>ReportAPI: POST { query, reviewedPatents (top 15 by risk score) }
+    Researcher->>Dashboard: Click Generate FTO Report
+    Dashboard->>ReportAPI: POST query + top 15 risk patents
 
-    ReportAPI->>Gemini: "You are a senior patent attorney. Analyze these 15 patents and produce a structured FTO clearance report..."
-    Gemini-->>ReportAPI: FTO Report JSON { executiveSummary, keySimilarPatents, noveltyConcerns, overallRecommendation, ... }
+    ReportAPI->>Gemini: Analyze patents, produce FTO clearance report
+    Gemini-->>ReportAPI: FTO Report JSON with verdict and recommendations
 
     ReportAPI-->>Dashboard: FTO Report data
-    Dashboard->>Dashboard: Inject report into DOM, smooth-scroll to #fto-report-section
-    Dashboard->>Researcher: Report visible in-viewport — no manual scrolling needed
+    Dashboard->>Dashboard: Auto-scroll to report section
+    Dashboard->>Researcher: Report visible in viewport
 ```
 
 ### Gemini Prompt Design
