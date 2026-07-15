@@ -16,7 +16,7 @@ PatentPilot is a full-stack, production-ready research tool that automates Freed
 6. [Assumptions Made](#assumptions-made)
 7. [Trade-offs](#trade-offs)
 8. [Future Improvements](#future-improvements)
-9. [Running Locally](#running-locally)
+9. [Setup & Running Locally](#setup--running-locally) · [Full Setup Guide →](./SETUP.md)
 
 ---
 
