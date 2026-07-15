@@ -314,73 +314,16 @@ FTO Score = 0.4 × S_chem + 0.3 × S_target + 0.3 × S_ind
 
 ---
 
-## Running Locally
+## Setup & Running Locally
 
-### Prerequisites
+For complete setup instructions, prerequisites, configuration, and troubleshooting, see **[SETUP.md](./SETUP.md)**.
 
-| Requirement | Version |
-|-------------|---------|
-| Node.js | v18.0.0 or higher |
-| npm | v9.0.0 or higher |
-| Gemini API Key | Optional (see below) |
-
-### Installation
-
+**Quick start:**
 ```bash
-# 1. Clone the repository
-git clone <repository-url>
-cd patentpilot
-
-# 2. Install dependencies
+git clone https://github.com/sathwik-001/patentpilot_Assessement.git
+cd patentpilot_Assessement
 npm install
-```
-
-### Configure Gemini API Key
-
-The project reads `GEMINI_API_KEY` from a `.env.local` file in the project root. Create this file if it doesn't exist:
-
-```bash
-# .env.local
-GEMINI_API_KEY=AIzaSy...your-key-here
-```
-
-> **With a key configured** *(current active setup)*: The workspace header shows a green **"LLM Live Connection"** badge. Gemini 1.5 Flash is used for all patent retrieval and FTO report generation — fully genuine, AI-driven analysis.
->
-> **Without a key (Sandbox Mode)**: PatentPilot falls back to the synthetic template compiler (amber badge: *"Simulation mode (Keyless)"*). Real PubChem patent IDs are still fetched and all UI features work fully.
-
-You can also paste the key directly in the workspace UI without restarting the server — click the **⚙ LLM Configurations** gear icon in the bottom-left sidebar.
-
-### Start Development Server
-
-```bash
+echo "GEMINI_API_KEY=your-key-here" > .env.local
 npm run dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
-
 Open [http://localhost:3000](http://localhost:3000).
-
-### Quick Test
-
-1. Navigate to the **Workspace** (click "Open Workspace" on the landing page)
-2. Verify the green **"LLM Live Connection"** badge in the header — this confirms your `GEMINI_API_KEY` is active
-3. Click one of the preset examples: **Imatinib**, **Aspirin**, **Remdesivir**, or **Paracetamol**
-4. Click **Search Patents** — Gemini 1.5 Flash retrieves 12 AI-analyzed patents, padded with all real PubChem-registered IDs for that compound
-5. Review patents using **Flag**, **Exclude**, or **Approve** actions
-6. Click **Generate FTO Report** — a genuine Gemini-compiled structured FTO assessment appears and the page automatically scrolls to it
-
-### Project Scripts
-
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Start development server with hot reload |
-| `npm run build` | Compile TypeScript and create production bundle |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Run ESLint on all source files |
